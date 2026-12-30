@@ -1,25 +1,9 @@
-import { useEffect, useRef } from 'react';
 import { experiences } from '../data/experience';
+import { useReveal } from '../hooks/useReveal';
+import { SectionHeader } from './ui/SectionHeader';
 
 export function Experience() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    const items = sectionRef.current?.querySelectorAll('.reveal');
-    items?.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
+  const sectionRef = useReveal();
 
   return (
     <section
@@ -39,14 +23,7 @@ export function Experience() {
       />
 
       <div className="relative max-w-6xl mx-auto px-6">
-        {/* Section header */}
-        <div className="reveal mb-16">
-          <p className="section-label">Experience</p>
-          <h2 className="text-3xl sm:text-4xl font-bold" style={{ color: 'var(--color-text)' }}>
-            Where I've{' '}
-            <span className="gradient-text">Contributed</span>
-          </h2>
-        </div>
+        <SectionHeader label="Experience" title="Where I've" highlight="Contributed" className="mb-16" />
 
         {/* Timeline */}
         <div className="flex flex-col gap-16">
@@ -60,7 +37,7 @@ export function Experience() {
                     className="w-4 h-4 rounded-full flex-shrink-0"
                     style={{
                       background: 'var(--color-accent)',
-                      boxShadow: '0 0 12px rgba(107,142,35,0.5)',
+                      boxShadow: '0 0 12px rgba(var(--rgb-olive),0.5)',
                     }}
                   />
                   {/* Vertical line extending down */}
@@ -96,7 +73,7 @@ export function Experience() {
                         {role.title}
                       </h4>
                       <span
-                        className="text-xs font-medium font-style: italic px-2.5 py-1 rounded-full flex-shrink-0"
+                        className="text-xs font-medium italic px-2.5 py-1 rounded-full flex-shrink-0"
                         style={{
                           color: 'var(--color-accent)'
                         }}

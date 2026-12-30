@@ -1,5 +1,5 @@
 **CODY JAMES DELA CRUZ**  
-\+639911104791 | [codyjamesberchesdelacruz@gmail.com](mailto:codyjamesberchesdelacruz@gmail.com) |  [linkedin.com/in/](http://linkedin.com/in/codyjamesdelacruz)[codyjamesdelacruz](http://linkedin.com/in/codyjamesdelacruz)  
+[codyjamesberchesdelacruz@gmail.com](mailto:codyjamesberchesdelacruz@gmail.com) |  [linkedin.com/in/](http://linkedin.com/in/codyjamesdelacruz)[codyjamesdelacruz](http://linkedin.com/in/codyjamesdelacruz)  
 Marikina City, Philippines
 
 **SUMMARY**  

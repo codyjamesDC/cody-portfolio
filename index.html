@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,17 +7,16 @@
     <title>Cody James Dela Cruz — UI/UX Lead & Full-Stack Developer</title>
     <meta
       name="description"
-      content="Portfolio of Cody James Dela Cruz — UI/UX Designer and full-stack developer, 3rd-year BS Computer Science student at UPLB. Specializing in React, Svelte, FastAPI, Flutter, and AI-integrated applications."
+      content="Portfolio of Cody James Dela Cruz — UI/UX Lead and full-stack developer, 3rd-year BS Computer Science student at UPLB. Specializing in React, Svelte, FastAPI, Flutter, and AI-integrated applications."
     />
     <meta name="author" content="Cody James Dela Cruz" />
     <meta
       name="keywords"
       content="Cody James Dela Cruz, UPLB, computer science, portfolio, UI/UX, React, full-stack developer, Flutter, FastAPI, Philippines"
     />
-    <link rel="canonical" href="https://codyjamesdelacruz.github.io/my-portfolio/" />
 
+    <!-- canonical, og:url and the social image tags are added by vite.config.ts -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://codyjamesdelacruz.github.io/my-portfolio/" />
     <meta
       property="og:title"
       content="Cody James Dela Cruz — UI/UX Lead & Full-Stack Developer"
@@ -26,9 +25,8 @@
       property="og:description"
       content="Portfolio of Cody James Dela Cruz — UI/UX Lead and full-stack developer, 3rd-year BS Computer Science student at UPLB."
     />
-    <meta property="og:image" content="/my-portfolio/avatar.png" />
 
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content="summary" />
     <meta
       name="twitter:title"
       content="Cody James Dela Cruz — UI/UX Lead & Full-Stack Developer"
@@ -37,10 +35,21 @@
       name="twitter:description"
       content="Portfolio of Cody James Dela Cruz — UI/UX Lead and full-stack developer at UPLB CS Society."
     />
-    <meta name="twitter:image" content="/my-portfolio/avatar.png" />
 
     <!-- ── Theme color (browser chrome on mobile) ─────────────────────── -->
-    <meta name="theme-color" content="#3e2723" />
+    <meta name="theme-color" content="#121212" />
+
+    <!-- Dark is the default; apply a saved light theme before first paint. Keep in sync with src/hooks/useTheme.ts -->
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.querySelector('meta[name="theme-color"]').content = '#F9FAFB';
+        }
+      } catch {
+        // Storage is blocked: stay on the dark default.
+      }
+    </script>
 
     <!-- ── Favicon ────────────────────────────────────────────────────── -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

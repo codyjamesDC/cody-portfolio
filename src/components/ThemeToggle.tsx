@@ -1,29 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useTheme } from '../hooks/useTheme';
 
 export function ThemeToggle() {
-  const [isDark, setIsDark] = useState(true);
-
-  // Initialise from localStorage or default to dark
-  useEffect(() => {
-    const stored = localStorage.getItem('theme');
-    const dark = stored ? stored === 'dark' : true;
-    setIsDark(dark);
-    document.documentElement.classList.toggle('dark', dark);
-  }, []);
-
-  const toggle = () => {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.classList.toggle('dark', next);
-    localStorage.setItem('theme', next ? 'dark' : 'light');
-  };
+  const { isDark, toggleTheme } = useTheme();
 
   return (
     <button
       id="theme-toggle"
-      onClick={toggle}
+      onClick={toggleTheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="relative w-10 h-10 flex items-center justify-center rounded-full transition-all duration-200 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-moss-DEFAULT/50"
+      className="relative w-10 h-10 flex items-center justify-center rounded-full transition-all duration-200 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
       {isDark ? (
@@ -38,7 +23,7 @@ export function ThemeToggle() {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="text-sage-DEFAULT"
+          className="text-amber-500"
         >
           <circle cx="12" cy="12" r="5" />
           <line x1="12" y1="1" x2="12" y2="3" />
@@ -62,7 +47,7 @@ export function ThemeToggle() {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="text-mocha-DEFAULT"
+          className="text-ink-dim"
         >
           <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
         </svg>

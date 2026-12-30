@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useScrollSpy } from '../hooks/useScrollSpy';
 import { ThemeToggle } from './ThemeToggle';
 import { personal } from '../data/personal';
+import { scrollToSection } from '../utils/scrollToSection';
 
 const NAV_LINKS = [
   { id: 'about', label: 'About' },
@@ -14,24 +15,42 @@ const NAV_LINKS = [
 
 const SECTION_IDS = NAV_LINKS.map((l) => l.id);
 
-export function Navbar() {
+interface NavbarProps {
+  onOpenTerminal: () => void;
+}
+
+export function Navbar({ onOpenTerminal }: NavbarProps) {
   const activeId = useScrollSpy(SECTION_IDS);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
+    // The page may load already scrolled (reload, back navigation).
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const scrollTo = (id: string) => {
+  // The menu turns inert when closed, so move focus out of it first.
+  const closeMenu = () => {
+    menuToggleRef.current?.focus({ preventScroll: true });
     setMenuOpen(false);
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.offsetTop - 72;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
+  };
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeMenu();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
+
+  const scrollToTop = () => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
   };
 
   return (
@@ -54,8 +73,8 @@ export function Navbar() {
       >
         {/* Logo / name */}
         <button
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="font-bold text-base tracking-tight transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-moss-DEFAULT/50 rounded"
+          onClick={scrollToTop}
+          className="font-bold text-base tracking-tight transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 rounded"
           style={{ color: 'var(--color-accent)' }}
           aria-label="Scroll to top"
         >
@@ -70,13 +89,13 @@ export function Navbar() {
               <li key={link.id}>
                 <button
                   id={`nav-${link.id}`}
-                  onClick={() => scrollTo(link.id)}
-                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => scrollToSection(link.id)}
+                  aria-current={isActive ? 'location' : undefined}
                   className={[
-                    'px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-DEFAULT/40',
+                    'px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50',
                     isActive
-                      ? 'bg-amber-DEFAULT/10'
-                      : 'hover:bg-amber-DEFAULT/8',
+                      ? 'bg-amber-500/10'
+                      : 'hover:bg-amber-500/5',
                   ].join(' ')}
                   style={{
                     color: isActive ? 'var(--color-accent)' : 'var(--color-text-dim)',
@@ -89,15 +108,30 @@ export function Navbar() {
           })}
         </ul>
 
-        {/* Right side: theme toggle + cv CTA */}
+        {/* Right side: terminal mode + theme toggle + cv CTA */}
         <div className="flex items-center gap-2">
+          <button
+            id="nav-terminal-btn"
+            onClick={onOpenTerminal}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-all duration-200 border hover:bg-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
+            style={{
+              borderColor: 'var(--color-border)',
+              color: 'var(--color-accent)',
+            }}
+            title="Open Interactive Terminal (`)"
+            aria-label="Open Interactive Terminal"
+          >
+            <span className="font-bold">&gt;_</span>
+            <span className="hidden sm:inline">Terminal</span>
+          </button>
+
           <ThemeToggle />
           <a
             id="nav-cv-cta"
             href={personal.cvUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden md:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-200 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-amber-DEFAULT/50"
+            className="hidden md:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
             style={{
               background: 'var(--color-accent)',
               color: '#1a0f0b',
@@ -124,11 +158,13 @@ export function Navbar() {
 
           {/* Mobile hamburger */}
           <button
+            ref={menuToggleRef}
             id="nav-mobile-menu-toggle"
             onClick={() => setMenuOpen((o) => !o)}
-            className="md:hidden w-9 h-9 flex flex-col items-center justify-center gap-1.5 rounded focus:outline-none focus:ring-2 focus:ring-amber-DEFAULT/50"
+            className="md:hidden w-9 h-9 flex flex-col items-center justify-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
             aria-label="Toggle mobile menu"
             aria-expanded={menuOpen}
+            aria-controls="nav-mobile-menu"
           >
             <span
               className={`block h-0.5 w-5 rounded-full transition-all duration-300 ${menuOpen ? 'rotate-45 translate-y-2' : ''}`}
@@ -148,47 +184,67 @@ export function Navbar() {
 
       {/* Mobile dropdown menu */}
       <div
-        className={`md:hidden overflow-hidden transition-all duration-300 ${menuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}
+        id="nav-mobile-menu"
+        className={`grid md:hidden transition-all duration-300 ${menuOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
         style={{
           background: 'var(--color-bg-menu)',
           borderBottom: '1px solid rgba(245, 158, 11, 0.2)',
           backdropFilter: 'blur(12px)',
         }}
-        aria-hidden={!menuOpen}
+        inert={!menuOpen}
       >
-        <ul className="px-6 py-4 flex flex-col gap-1" role="list">
-          {NAV_LINKS.map((link) => {
-            const isActive = activeId === link.id;
-            return (
-              <li key={link.id}>
-                <button
-                  id={`nav-mobile-${link.id}`}
-                  onClick={() => scrollTo(link.id)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className="w-full text-left px-3 py-2.5 rounded-md text-sm font-medium transition-colors duration-200"
-                  style={{
-                    color: isActive ? 'var(--color-accent)' : 'var(--color-text-dim)',
-                    background: isActive ? 'rgba(245,158,11,0.1)' : 'transparent',
-                  }}
-                >
-                  {link.label}
-                </button>
-              </li>
-            );
-          })}
-          <li className="pt-2 border-t" style={{ borderColor: 'var(--color-border)' }}>
-            <a
-              href={personal.cvUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-3 py-2.5 rounded-md text-sm font-semibold"
-              style={{ color: 'var(--color-accent)' }}
-              onClick={() => setMenuOpen(false)}
-            >
-              ↗ View CV
-            </a>
-          </li>
-        </ul>
+        <div className="min-h-0 overflow-hidden">
+          <ul className="max-h-[calc(100dvh-4rem)] overflow-y-auto px-6 py-4 flex flex-col gap-1" role="list">
+            {NAV_LINKS.map((link) => {
+              const isActive = activeId === link.id;
+              return (
+                <li key={link.id}>
+                  <button
+                    id={`nav-mobile-${link.id}`}
+                    onClick={() => {
+                      closeMenu();
+                      scrollToSection(link.id);
+                    }}
+                    aria-current={isActive ? 'location' : undefined}
+                    className="w-full text-left px-3 py-2.5 rounded-md text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500/50"
+                    style={{
+                      color: isActive ? 'var(--color-accent)' : 'var(--color-text-dim)',
+                      background: isActive ? 'rgba(245,158,11,0.1)' : 'transparent',
+                    }}
+                  >
+                    {link.label}
+                  </button>
+                </li>
+              );
+            })}
+            <li className="pt-2 border-t flex flex-col gap-2" style={{ borderColor: 'var(--color-border)' }}>
+              <button
+                onClick={() => {
+                  closeMenu();
+                  onOpenTerminal();
+                }}
+                className="flex items-center gap-2 px-3 py-2 rounded-md text-sm font-mono font-medium border"
+                style={{
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-accent)',
+                  background: 'rgba(245,158,11,0.05)',
+                }}
+              >
+                &gt;_ Open Terminal Mode
+              </button>
+              <a
+                href={personal.cvUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-3 py-2.5 rounded-md text-sm font-semibold"
+                style={{ color: 'var(--color-accent)' }}
+                onClick={closeMenu}
+              >
+                ↗ View CV
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
     </header>
   );

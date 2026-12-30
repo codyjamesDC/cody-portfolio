@@ -1,17 +1,10 @@
-import { useEffect, useRef } from 'react';
 import { education } from '../data/education';
+import { useReveal } from '../hooks/useReveal';
+import { Badge } from './ui/Badge';
+import { SectionHeader } from './ui/SectionHeader';
 
 export function Education() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add('visible')),
-      { threshold: 0.1 }
-    );
-    sectionRef.current?.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
+  const sectionRef = useReveal();
 
   return (
     <section
@@ -30,14 +23,7 @@ export function Education() {
       />
 
       <div className="relative max-w-6xl mx-auto px-6">
-        {/* Header */}
-        <div className="reveal mb-14">
-          <p className="section-label">Education</p>
-          <h2 className="text-3xl sm:text-4xl font-bold" style={{ color: 'var(--color-text)' }}>
-            Where I'm{' '}
-            <span className="gradient-text">Learning</span>
-          </h2>
-        </div>
+        <SectionHeader label="Education" title="Where I'm" highlight="Learning" />
 
         <div className="flex flex-col gap-8">
           {education.map((entry, idx) => (
@@ -92,29 +78,9 @@ export function Education() {
                       </p>
                       <div className="flex flex-wrap gap-2">
                         {entry.relevantCoursework.map((course) => (
-                          <span
-                            key={course}
-                            className="text-xs px-2.5 py-1 rounded-md"
-                            style={{
-                              background: 'var(--color-bg-badge)',
-                              color: 'var(--color-text-dim)',
-                              border: '1px solid var(--color-border-badge)',
-                            }}
-                            onMouseEnter={(e) => {
-                              const el = e.currentTarget as HTMLSpanElement;
-                              el.style.background = 'rgba(107,142,35,0.12)';
-                              el.style.color = 'var(--color-accent)';
-                              el.style.borderColor = 'rgba(107,142,35,0.3)';
-                            }}
-                            onMouseLeave={(e) => {
-                              const el = e.currentTarget as HTMLSpanElement;
-                              el.style.background = 'var(--color-bg-badge)';
-                              el.style.color = 'var(--color-text-dim)';
-                              el.style.borderColor = 'var(--color-border-badge)';
-                            }}
-                          >
+                          <Badge key={course} className="text-xs px-2.5 py-1 rounded-md">
                             {course}
-                          </span>
+                          </Badge>
                         ))}
                       </div>
                     </div>
@@ -131,8 +97,8 @@ export function Education() {
                       key={honor.label}
                       className="flex items-start gap-3 p-4 rounded-xl"
                       style={{
-                        background: 'rgba(107,142,35,0.08)',
-                        border: '1px solid rgba(107,142,35,0.18)',
+                        background: 'rgba(var(--rgb-olive),0.08)',
+                        border: '1px solid rgba(var(--rgb-olive),0.18)',
                       }}
                     >
                       <div>

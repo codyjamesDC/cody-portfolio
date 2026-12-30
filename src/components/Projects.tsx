@@ -1,22 +1,16 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { projects, projectTags, type ProjectTag } from '../data/projects';
+import { useReveal } from '../hooks/useReveal';
+import { Badge } from './ui/Badge';
+import { SectionHeader } from './ui/SectionHeader';
 
 export function Projects() {
   const [activeTag, setActiveTag] = useState<ProjectTag>('All');
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useReveal(activeTag);
 
   const filtered = activeTag === 'All'
     ? projects
     : projects.filter((p) => p.tags.includes(activeTag as Exclude<ProjectTag, 'All'>));
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add('visible')),
-      { threshold: 0.1 }
-    );
-    sectionRef.current?.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [activeTag]);
 
   return (
     <section
@@ -29,20 +23,13 @@ export function Projects() {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse 50% 40% at 100% 60%, rgba(107,142,35,0.07) 0%, transparent 60%)',
+            'radial-gradient(ellipse 50% 40% at 100% 60%, rgba(var(--rgb-olive),0.07) 0%, transparent 60%)',
         }}
         aria-hidden="true"
       />
 
       <div className="relative max-w-6xl mx-auto px-6">
-        {/* Header */}
-        <div className="reveal mb-12">
-          <p className="section-label">Projects</p>
-          <h2 className="text-3xl sm:text-4xl font-bold" style={{ color: 'var(--color-text)' }}>
-            Things I've{' '}
-            <span className="gradient-text">Built</span>
-          </h2>
-        </div>
+        <SectionHeader label="Projects" title="Things I've" highlight="Built" className="mb-12" />
 
         {/* Filter tabs */}
         <div className="reveal flex flex-wrap gap-2 mb-10" role="group" aria-label="Filter projects by tag">
@@ -52,13 +39,13 @@ export function Projects() {
               id={`filter-${tag.toLowerCase()}`}
               onClick={() => setActiveTag(tag)}
               aria-pressed={activeTag === tag}
-              className="px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-moss-DEFAULT/50"
+              className="px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 focus-ring"
               style={
                 activeTag === tag
                   ? {
                     background: 'var(--color-accent)',
                     color: '#1a0f0b',
-                    boxShadow: '0 2px 12px rgba(107,142,35,0.35)',
+                    boxShadow: '0 2px 12px rgba(var(--rgb-olive),0.35)',
                   }
                   : {
                     background: 'rgba(255,255,255,0.04)',
@@ -86,9 +73,9 @@ export function Projects() {
                     <span
                       className="text-xs font-semibold px-3 py-1 rounded-md inline-block w-fit whitespace-pre-line text-left leading-tight"
                       style={{
-                        background: 'rgba(107,142,35,0.12)',
+                        background: 'rgba(var(--rgb-olive),0.12)',
                         color: 'var(--color-accent)',
-                        border: '1px solid rgba(107,142,35,0.2)',
+                        border: '1px solid rgba(var(--rgb-olive),0.2)',
                       }}
                     >
                       {project.event}
@@ -121,61 +108,40 @@ export function Projects() {
                 </p>
 
                 {/* Tech stack tags */}
-                <div className="flex flex-wrap gap-1.5 mb-4">
+                <div className="flex flex-wrap gap-1.5">
                   {project.techStack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="text-xs px-2 py-0.5 rounded font-mono"
-                      style={{
-                        background: 'var(--color-bg-badge)',
-                        color: 'var(--color-text-dim)',
-                        border: '1px solid var(--color-border-badge)',
-                      }}
-                      onMouseEnter={(e) => {
-                        const el = e.currentTarget as HTMLSpanElement;
-                        el.style.background = 'rgba(107,142,35,0.12)';
-                        el.style.color = 'var(--color-accent)';
-                        el.style.borderColor = 'rgba(107,142,35,0.3)';
-                      }}
-                      onMouseLeave={(e) => {
-                        const el = e.currentTarget as HTMLSpanElement;
-                        el.style.background = 'var(--color-bg-badge)';
-                        el.style.color = 'var(--color-text-dim)';
-                        el.style.borderColor = 'var(--color-border-badge)';
-                      }}
-                    >
+                    <Badge key={tech} className="text-xs px-2 py-0.5 rounded font-mono">
                       {tech}
-                    </span>
+                    </Badge>
                   ))}
                 </div>
 
                 {/* Links */}
-                <div className="flex items-center gap-3 pt-3" style={{ borderTop: '1px solid var(--color-border)' }}>
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-xs font-medium transition-colors duration-200"
-                      style={{ color: 'var(--color-text-dim)' }}
-                      onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = 'var(--color-accent)')}
-                      onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = 'var(--color-text-dim)')}
-                    >
-                      GitHub
-                    </a>
-                  )}
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-xs font-medium transition-colors duration-200"
-                      style={{ color: 'var(--color-accent)' }}
-                    >
-                      Live Demo
-                    </a>
-                  )}
-                </div>
+                {(project.githubUrl || project.liveUrl) && (
+                  <div className="flex items-center gap-3 mt-4 pt-3" style={{ borderTop: '1px solid var(--color-border)' }}>
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-medium text-[color:var(--color-text-dim)] hover:text-[color:var(--color-accent)]"
+                      >
+                        GitHub
+                      </a>
+                    )}
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-medium"
+                        style={{ color: 'var(--color-accent)' }}
+                      >
+                        Live Demo
+                      </a>
+                    )}
+                  </div>
+                )}
               </article>
             </div>
           ))}
